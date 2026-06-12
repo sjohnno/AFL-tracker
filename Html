@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AFL Tracker</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#121212">
+
+<style>
+body{margin:0;font-family:Arial;background:#121212;color:#fff;}
+header{text-align:center;padding:10px;background:#000;}
+.card{padding:10px;margin:10px;background:#1e1e1e;border-radius:12px;}
+.stat-row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #333;}
+button{padding:12px;border:none;border-radius:8px;}
+.plus{background:#00c853;font-size:20px;width:70px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h3>AFL Tracker</h3>
+</header>
+
+<div class="card">
+<button onclick="start()">START MATCH</button>
+</div>
+
+<div class="card" id="app" style="display:none;">
+<h2>Score: <span id="score">0</span></h2>
+<div id="stats"></div>
+</div>
+
+<script>
+
+const statsList=[
+{k:"kick",p:3},
+{k:"handball",p:2},
+{k:"mark",p:3},
+{k:"tackle",p:4},
+{k:"goal",p:6},
+{k:"behind",p:1},
+{k:"fkFor",p:1},
+{k:"fkAgainst",p:-3}
+];
+
+let stats={};
+let history=[];
+
+function init(){
+statsList.forEach(s=>stats[s.k]=0);
+}
+init();
+
+function start(){
+document.getElementById("app").style.display="block";
+render();
+}
+
+function render(){
+
+let html="";
+
+statsList.forEach((s,i)=>{
+html+=`
+<div class="stat-row">
+<div>${s.k}</div>
+<button class="plus">+</button>
+</div>`;
+});
+
+document.getElementById("stats").innerHTML=html;
+
+document.querySelectorAll(".plus").forEach((b,i)=>{
+b.onclick=()=>{
+stats[statsList[i].k]++;
+render();
+};
+});
+
+let score=0;
+statsList.forEach(s=>{
+score+=stats[s.k]*s.p;
+});
+
+document.getElementById("score").innerText=score;
+}
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('service-worker.js');
+}
+
+</script>
+
+</body>
+</html>
